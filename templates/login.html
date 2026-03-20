@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Ingreso{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center" style="min-height: 85vh;">
+        <div class="col-12 col-md-8 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="mb-3" style="font-size: 3rem;">📊</div>
+                        <h1 class="h3 fw-bold mb-2">Ingreso al sistema</h1>
+                        <p class="text-muted mb-0">Dashboard de indicadores de personas</p>
+                    </div>
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            <div class="mb-3">
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category if category != 'message' else 'info' }} rounded-3">
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="post" autocomplete="off">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Usuario</label>
+                            <input type="text" name="username" class="form-control form-control-lg rounded-3" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Contraseña</label>
+                            <input type="password" name="password" class="form-control form-control-lg rounded-3" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 btn-lg rounded-3 fw-semibold">
+                            Ingresar
+                        </button>
+                    </form>
+
+                    <div class="mt-4 small text-muted">
+                        <div><strong>Admin:</strong> admin / admin123</div>
+                        <div><strong>Visualizador:</strong> usuario / usuario123</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

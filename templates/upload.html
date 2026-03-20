@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Subir Excel{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="mb-4">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show rounded-4 shadow-sm border-0 mb-3" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-7">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h1 class="h3 fw-bold mb-3">Subir planillas Excel</h1>
+                    <p class="text-muted">
+                        Puedes cargar una o varias planillas. Si subes varias, el sistema las fusionará en un solo dataset.
+                    </p>
+
+                    <form method="post" enctype="multipart/form-data" class="mt-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Seleccionar archivos</label>
+                            <input type="file" name="files" class="form-control form-control-lg rounded-3" accept=".xlsx,.xls" multiple required>
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="submit" class="btn btn-primary px-4 rounded-3 fw-semibold">Procesar y guardar</button>
+                            <a href="{{ url_for('datasets_page') }}" class="btn btn-outline-secondary rounded-3">Ver datasets</a>
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-dark rounded-3">Ir al dashboard</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">Estado actual</h2>
+
+                    {% if info.loaded %}
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span class="text-muted">Dataset activo</span>
+                            <strong class="text-end ms-3">{{ info.filename }}</strong>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span class="text-muted">Filas</span>
+                            <strong>{{ info.rows }}</strong>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span class="text-muted">Columnas</span>
+                            <strong>{{ info.cols }}</strong>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span class="text-muted">Rango</span>
+                            <strong>{{ info.date_from or '-' }} a {{ info.date_to or '-' }}</strong>
+                        </li>
+                    </ul>
+                    {% else %}
+                    <div class="alert alert-light border rounded-4 mb-0">
+                        No hay dataset cargado en memoria.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if datasets %}
+    <div class="card border-0 shadow-sm rounded-4 mt-4">
+        <div class="card-body p-4">
+            <h2 class="h5 fw-bold mb-3">Datasets almacenados</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Subido por</th>
+                            <th>Fecha</th>
+                            <th>Filas</th>
+                            <th>Columnas</th>
+                            <th>Activo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ds in datasets %}
+                        <tr>
+                            <td>{{ ds.id }}</td>
+                            <td>{{ ds.original_name }}</td>
+                            <td>{{ ds.uploaded_by or '-' }}</td>
+                            <td>{{ ds.uploaded_at or '-' }}</td>
+                            <td>{{ ds.rows_count or 0 }}</td>
+                            <td>{{ ds.cols_count or 0 }}</td>
+                            <td>
+                                {% if ds.id == current_dataset_id %}
+                                    <span class="badge text-bg-success">Sí</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">No</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

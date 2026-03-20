@@ -1,0 +1,1155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    :root{
+        --dash-bg: #f4f7fb;
+        --dash-card: #ffffff;
+        --dash-border: #e8edf5;
+        --dash-text: #1f2937;
+        --dash-muted: #6b7280;
+        --dash-primary: #2563eb;
+        --dash-success: #16a34a;
+        --dash-warning: #d97706;
+        --dash-danger: #dc2626;
+        --dash-info: #0891b2;
+        --dash-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        --dash-radius: 18px;
+    }
+
+    .dash-page{
+        background: linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
+        border-radius: 24px;
+        padding: 22px;
+        color: var(--dash-text);
+    }
+
+    .dash-topbar{
+        display:flex;
+        flex-wrap:wrap;
+        justify-content:space-between;
+        align-items:center;
+        gap:16px;
+        margin-bottom:22px;
+    }
+
+    .dash-title{
+        font-size:1.9rem;
+        font-weight:800;
+        margin:0 0 6px 0;
+        color:#111827;
+    }
+
+    .dash-subtitle{
+        margin:0;
+        color:var(--dash-muted);
+        font-size:.97rem;
+    }
+
+    .dash-actions{
+        display:flex;
+        gap:10px;
+        flex-wrap:wrap;
+    }
+
+    .dash-btn{
+        border-radius:12px;
+        padding:10px 14px;
+        font-weight:600;
+        border:1px solid transparent;
+        text-decoration:none;
+        transition:all .2s ease;
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+    }
+
+    .dash-btn-primary{
+        background:linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color:#fff;
+    }
+
+    .dash-btn-light{
+        background:#fff;
+        color:#1f2937;
+        border-color:var(--dash-border);
+    }
+
+    .dash-btn:hover{
+        transform:translateY(-1px);
+    }
+
+    .dash-empty{
+        background:linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+        border:1px solid var(--dash-border);
+        border-radius:24px;
+        box-shadow:var(--dash-shadow);
+        padding:44px 28px;
+        text-align:center;
+    }
+
+    .dash-empty-icon{
+        width:76px;
+        height:76px;
+        border-radius:50%;
+        margin:0 auto 18px auto;
+        background:linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:34px;
+    }
+
+    .dash-panel{
+        background:var(--dash-card);
+        border:1px solid var(--dash-border);
+        border-radius:var(--dash-radius);
+        box-shadow:var(--dash-shadow);
+        overflow:hidden;
+        height:100%;
+    }
+
+    .dash-panel-header{
+        padding:16px 18px;
+        border-bottom:1px solid #edf2f7;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:12px;
+        background:linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    }
+
+    .dash-panel-title{
+        margin:0;
+        font-size:1rem;
+        font-weight:800;
+        color:#111827;
+    }
+
+    .dash-panel-body{
+        padding:18px;
+    }
+
+    .dash-filter{
+        background:linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+    }
+
+    .dash-label{
+        font-size:.82rem;
+        font-weight:700;
+        color:#475569;
+        margin-bottom:8px;
+        display:block;
+    }
+
+    .dash-select{
+        border-radius:12px;
+        border:1px solid #dbe3ee;
+        padding:10px 12px;
+        min-height:46px;
+        box-shadow:none !important;
+    }
+
+    .dash-select:focus{
+        border-color:#93c5fd;
+        box-shadow:0 0 0 4px rgba(37, 99, 235, .10) !important;
+    }
+
+    .dash-kpi{
+        position:relative;
+        padding:18px;
+        border-radius:18px;
+        background:linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+        border:1px solid var(--dash-border);
+        box-shadow:var(--dash-shadow);
+        overflow:hidden;
+        height:100%;
+    }
+
+    .dash-kpi::after{
+        content:"";
+        position:absolute;
+        top:0;
+        right:0;
+        width:78px;
+        height:78px;
+        border-radius:0 0 0 100%;
+        background:rgba(37, 99, 235, .07);
+    }
+
+    .dash-kpi-label{
+        font-size:.82rem;
+        font-weight:700;
+        color:#64748b;
+        margin-bottom:8px;
+    }
+
+    .dash-kpi-value{
+        font-size:1.75rem;
+        line-height:1.1;
+        font-weight:800;
+        color:#0f172a;
+        margin-bottom:6px;
+        word-break:break-word;
+    }
+
+    .dash-kpi-sub{
+        font-size:.87rem;
+        color:#6b7280;
+    }
+
+    .dash-alert-stack{
+        display:grid;
+        gap:12px;
+    }
+
+    .dash-alert{
+        border-radius:14px;
+        padding:14px 15px;
+        border:1px solid transparent;
+        font-size:.94rem;
+        line-height:1.45;
+    }
+
+    .dash-alert-info{ background:#ecfeff; color:#155e75; border-color:#a5f3fc; }
+    .dash-alert-warning{ background:#fff7ed; color:#9a3412; border-color:#fdba74; }
+    .dash-alert-danger{ background:#fef2f2; color:#991b1b; border-color:#fca5a5; }
+    .dash-alert-success{ background:#f0fdf4; color:#166534; border-color:#86efac; }
+
+    .dash-insights{
+        margin:0;
+        padding-left:18px;
+    }
+
+    .dash-insights li{
+        margin-bottom:10px;
+        color:#334155;
+        line-height:1.5;
+    }
+
+    .dash-chart{
+        width:100%;
+        min-height:360px;
+    }
+
+    .dash-chart-tall{
+        min-height:420px;
+    }
+
+    .dash-table-wrap{
+        overflow-x:auto;
+    }
+
+    .dash-table{
+        width:100%;
+        border-collapse:separate;
+        border-spacing:0;
+        min-width:680px;
+    }
+
+    .dash-table thead th{
+        position:sticky;
+        top:0;
+        background:#f8fafc;
+        color:#475569;
+        font-size:.82rem;
+        text-transform:uppercase;
+        letter-spacing:.03em;
+        font-weight:800;
+        border-bottom:1px solid #e5e7eb;
+        padding:13px 14px;
+        white-space:nowrap;
+    }
+
+    .dash-table tbody td{
+        padding:13px 14px;
+        border-bottom:1px solid #eef2f7;
+        color:#1f2937;
+        vertical-align:middle;
+        background:#fff;
+    }
+
+    .dash-table tbody tr:hover td{
+        background:#f8fbff;
+    }
+
+    .dash-table .text-end{
+        text-align:right;
+    }
+
+    .dash-rank{
+        width:34px;
+        height:34px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:50%;
+        background:#eff6ff;
+        color:#1d4ed8;
+        font-weight:800;
+        font-size:.9rem;
+    }
+
+    .dash-pill{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        background:#eef6ff;
+        color:#1d4ed8;
+        border:1px solid #dbeafe;
+        padding:8px 12px;
+        border-radius:999px;
+        font-weight:700;
+        font-size:.86rem;
+    }
+
+    .dash-footnote{
+        color:#6b7280;
+        font-size:.85rem;
+    }
+
+    .dash-loading{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        color:#64748b;
+    }
+
+    .dash-spinner{
+        width:18px;
+        height:18px;
+        border:2px solid #dbeafe;
+        border-top-color:#2563eb;
+        border-radius:50%;
+        animation:dashSpin .7s linear infinite;
+    }
+
+    .dash-help{
+        font-size:.8rem;
+        color:#64748b;
+        margin-top:6px;
+    }
+
+    @keyframes dashSpin{
+        to{ transform: rotate(360deg); }
+    }
+
+    @media (max-width: 991px){
+        .dash-page{ padding:14px; border-radius:16px; }
+        .dash-title{ font-size:1.5rem; }
+        .dash-chart{ min-height:320px; }
+        .dash-chart-tall{ min-height:340px; }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="dash-page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-4">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show rounded-4 shadow-sm border-0 mb-3" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="dash-topbar">
+            <div>
+                <h1 class="dash-title">Dashboard de indicadores</h1>
+                <p class="dash-subtitle">
+                    {% if info.loaded %}
+                        {% if info.selected_count and info.selected_count > 1 %}
+                            Datasets activos: <strong>{{ info.filename }}</strong>
+                        {% else %}
+                            Dataset activo: <strong>{{ info.filename }}</strong>
+                        {% endif %}
+                    {% else %}
+                        No hay datasets activos cargados en memoria.
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if info.loaded %}
+            <div class="dash-actions">
+                <a href="{{ url_for('datasets_page') }}" class="dash-btn dash-btn-light">Datasets</a>
+                <a href="{{ url_for('export_top_funcionarios_csv') }}" id="btnExportCsv" class="dash-btn dash-btn-primary">
+                    Exportar CSV
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if not info.loaded %}
+            <div class="dash-empty">
+                <div class="dash-empty-icon">📊</div>
+                <h3 class="mb-2 fw-bold">No hay datos cargados</h3>
+                <p class="text-muted mb-4">
+                    Activa uno o más datasets desde la sección de datasets, o sube una planilla nueva para comenzar a analizar.
+                </p>
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                    <a href="{{ url_for('datasets_page') }}" class="dash-btn dash-btn-light">Ver datasets</a>
+                    {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('upload') }}" class="dash-btn dash-btn-primary">Subir archivo</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="dash-kpi">
+                    <div class="dash-kpi-label">Filas cargadas</div>
+                    <div class="dash-kpi-value">{{ info.rows }}</div>
+                    <div class="dash-kpi-sub">Registros disponibles en análisis</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="dash-kpi">
+                    <div class="dash-kpi-label">Columnas detectadas</div>
+                    <div class="dash-kpi-value">{{ info.cols }}</div>
+                    <div class="dash-kpi-sub">Campos totales del dataset</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="dash-kpi">
+                    <div class="dash-kpi-label">Rango detectado</div>
+                    <div class="dash-kpi-value" style="font-size:1.2rem;">
+                        {{ info.date_from or '-' }} a {{ info.date_to or '-' }}
+                    </div>
+                    <div class="dash-kpi-sub">Período disponible</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="dash-kpi">
+                    <div class="dash-kpi-label">Columnas útiles</div>
+                    <div class="dash-kpi-value">{{ info.counts.value_usable }}</div>
+                    <div class="dash-kpi-sub">Valores detectados para análisis</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-panel dash-filter mb-4">
+            <div class="dash-panel-header">
+                <h3 class="dash-panel-title">Filtros de análisis</h3>
+                <span class="dash-pill">Actualización dinámica</span>
+            </div>
+            <div class="dash-panel-body">
+                <div class="row g-3 align-items-start">
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <label for="value_col" class="dash-label">Columna de valor</label>
+                        <select id="value_col" class="form-select dash-select" multiple size="8">
+                            {% for col in info.value_columns %}
+                            <option value="{{ col }}" {% if col == info.default_value_col %}selected data-default="1"{% endif %}>
+                                {{ col }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="dash-help">
+                            Puedes seleccionar una o varias opciones. El sistema las suma automáticamente.
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <label for="group_col" class="dash-label">Agrupar por</label>
+                        <select id="group_col" class="form-select dash-select">
+                            {% for col in info.group_columns %}
+                            <option value="{{ col }}" {% if col == info.default_group_col %}selected{% endif %}>
+                                {{ col }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="anio" class="dash-label">Año</label>
+                        <select id="anio" class="form-select dash-select">
+                            <option value="">Todos</option>
+                            {% for anio in info.anios %}
+                            <option value="{{ anio }}">{{ anio }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-xl-1">
+                        <label for="mes" class="dash-label">Mes</label>
+                        <select id="mes" class="form-select dash-select">
+                            <option value="">Todos</option>
+                            {% for mes in info.meses %}
+                            <option value="{{ mes.value }}">{{ mes.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-xl-2">
+                        <div class="d-grid gap-2">
+                            <button id="btnAplicar" type="button" class="btn btn-primary rounded-4 fw-semibold py-2">
+                                Aplicar filtros
+                            </button>
+                            <button id="btnLimpiar" type="button" class="btn btn-outline-secondary rounded-4 fw-semibold py-2">
+                                Limpiar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="dash-kpi">
+                    <div class="dash-kpi-label">Monto total analizado</div>
+                    <div class="dash-kpi-value" id="kpi1Value">-</div>
+                    <div class="dash-kpi-sub" id="kpi1Sub">-</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="dash-kpi">
+                    <div class="dash-kpi-label">Registros</div>
+                    <div class="dash-kpi-value" id="kpi2Value">-</div>
+                    <div class="dash-kpi-sub" id="kpi2Sub">-</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="dash-kpi">
+                    <div class="dash-kpi-label">Funcionarios</div>
+                    <div class="dash-kpi-value" id="kpi3Value">-</div>
+                    <div class="dash-kpi-sub" id="kpi3Sub">-</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="dash-kpi">
+                    <div class="dash-kpi-label">Período cargado</div>
+                    <div class="dash-kpi-value" id="kpi4Value" style="font-size:1.2rem;">-</div>
+                    <div class="dash-kpi-sub" id="kpi4Sub">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-5">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3 class="dash-panel-title">Alertas</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <div id="alertasContainer" class="dash-alert-stack">
+                            <div class="dash-loading">
+                                <span class="dash-spinner"></span>
+                                Cargando alertas...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-7">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3 class="dash-panel-title">Hallazgos</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <ul id="insightsList" class="dash-insights">
+                            <li class="text-muted">Cargando hallazgos...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-8">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3 class="dash-panel-title">Tendencia mensual</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <div id="chartTendencia" class="dash-chart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-4">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3 class="dash-panel-title">Top 10 agrupado</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <div id="chartRanking" class="dash-chart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-6">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3 class="dash-panel-title">Comparación anual</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <div id="chartComparacion" class="dash-chart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3 class="dash-panel-title">Proyección 3 meses</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <div id="chartProyeccion" class="dash-chart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-5">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3 class="dash-panel-title">Nuevo gráfico: Top 10 funcionarios por horas extra</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <div id="chartTopFuncionarios" class="dash-chart dash-chart-tall"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-7">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3 class="dash-panel-title">Detalle de funcionarios</h3>
+                        <a href="{{ url_for('export_top_funcionarios_csv') }}" id="btnExportCsv2" class="dash-btn dash-btn-light" style="padding:8px 12px;">
+                            Exportar CSV
+                        </a>
+                    </div>
+                    <div class="dash-panel-body">
+                        <div class="dash-table-wrap">
+                            <table class="dash-table" id="tablaTopFuncionarios">
+                                <thead>
+                                    <tr>
+                                        <th style="width:90px;">#</th>
+                                        <th>Funcionario | rut | grado</th>
+                                        <th class="text-end" style="width:180px;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaTopFuncionariosBody">
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">Cargando detalle...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="dash-footnote mt-3">
+                            El detalle mantiene el formato consolidado del funcionario como nombre | rut | grado.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-panel">
+            <div class="dash-panel-header">
+                <h3 class="dash-panel-title">Tabla de indicadores</h3>
+            </div>
+            <div class="dash-panel-body">
+                <div class="dash-table-wrap">
+                    <table class="dash-table" id="tablaIndicadores">
+                        <thead>
+                            <tr>
+                                <th>Grupo</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-end">Promedio</th>
+                                <th class="text-end">Registros</th>
+                                <th class="text-end">Participación %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaIndicadoresBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Cargando tabla...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+{% if info.loaded %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+const moneyFormatter = new Intl.NumberFormat('es-CL', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+});
+
+const numberFormatter = new Intl.NumberFormat('es-CL', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+});
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.innerText = text ?? '';
+    return div.innerHTML;
+}
+
+function formatMoney(value) {
+    return moneyFormatter.format(Number(value || 0));
+}
+
+function formatNumber(value) {
+    return numberFormatter.format(Number(value || 0));
+}
+
+function getSelectedValues(selectId) {
+    const select = document.getElementById(selectId);
+    if (!select) return [];
+    return Array.from(select.selectedOptions || []).map(opt => opt.value).filter(Boolean);
+}
+
+function currentParams() {
+    const params = new URLSearchParams();
+
+    const valueCols = getSelectedValues('value_col');
+    const groupCol = document.getElementById('group_col')?.value || '';
+    const anio = document.getElementById('anio')?.value || '';
+    const mes = document.getElementById('mes')?.value || '';
+
+    valueCols.forEach(col => params.append('value_cols', col));
+    if (groupCol) params.append('groupcol', groupCol);
+    if (anio) params.append('anio', anio);
+    if (mes) params.append('mes', mes);
+
+    return params;
+}
+
+function currentExportUrl() {
+    const params = currentParams();
+    const query = params.toString();
+    return query ? `/export_top_funcionarios.csv?${query}` : '/export_top_funcionarios.csv';
+}
+
+async function fetchJSON(url) {
+    const response = await fetch(url, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    return await response.json();
+}
+
+function emptyLayout(title) {
+    return {
+        title: { text: title || 'Sin datos', font: { size: 18 } },
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 45, r: 20, t: 60, b: 45 },
+        xaxis: { visible: false },
+        yaxis: { visible: false },
+        annotations: [{
+            text: 'Sin datos',
+            showarrow: false,
+            font: { size: 16, color: '#64748b' }
+        }]
+    };
+}
+
+function baseLayout(title) {
+    return {
+        title: { text: title, font: { size: 18, color: '#111827' } },
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 55, r: 20, t: 60, b: 50 },
+        font: { family: 'Inter, Segoe UI, Arial, sans-serif', color: '#334155' },
+        xaxis: { gridcolor: '#eef2f7', zerolinecolor: '#eef2f7', tickfont: { color: '#475569' } },
+        yaxis: { gridcolor: '#eef2f7', zerolinecolor: '#eef2f7', tickfont: { color: '#475569' } },
+        legend: { orientation: 'h', yanchor: 'bottom', y: 1.02, xanchor: 'right', x: 1 }
+    };
+}
+
+function drawEmptyChart(targetId, title) {
+    Plotly.newPlot(targetId, [], emptyLayout(title), {
+        responsive: true,
+        displayModeBar: false
+    });
+}
+
+function setLoadingTable(tbodyId, colspan, text) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+    tbody.innerHTML = `<tr><td colspan="${colspan}" class="text-center text-muted">${escapeHtml(text)}</td></tr>`;
+}
+
+function updateExportLinks() {
+    const url = currentExportUrl();
+    const a = document.getElementById('btnExportCsv');
+    const b = document.getElementById('btnExportCsv2');
+    if (a) a.href = url;
+    if (b) b.href = url;
+}
+
+async function cargarInteligencia() {
+    const data = await fetchJSON(`/api/inteligencia?${currentParams().toString()}`);
+    const kpis = data.kpis || [];
+    const insights = data.insights || [];
+
+    const valueIds = ['kpi1Value', 'kpi2Value', 'kpi3Value', 'kpi4Value'];
+    const subIds = ['kpi1Sub', 'kpi2Sub', 'kpi3Sub', 'kpi4Sub'];
+
+    for (let i = 0; i < 4; i++) {
+        const item = kpis[i] || { value: '-', subtitle: '-' };
+        const valueEl = document.getElementById(valueIds[i]);
+        const subEl = document.getElementById(subIds[i]);
+        if (valueEl) valueEl.textContent = item.value ?? '-';
+        if (subEl) subEl.textContent = item.subtitle ?? '-';
+    }
+
+    const list = document.getElementById('insightsList');
+    if (!list) return;
+
+    list.innerHTML = '';
+    if (!insights.length) {
+        list.innerHTML = '<li class="text-muted">Sin hallazgos disponibles.</li>';
+        return;
+    }
+
+    insights.forEach(item => {
+        list.innerHTML += `<li>${escapeHtml(item)}</li>`;
+    });
+}
+
+async function cargarAlertas() {
+    const data = await fetchJSON(`/api/alertas?${currentParams().toString()}`);
+    const alerts = data.alerts || [];
+    const container = document.getElementById('alertasContainer');
+    if (!container) return;
+
+    container.innerHTML = '';
+    if (!alerts.length) {
+        container.innerHTML = '<div class="dash-alert dash-alert-info">Sin alertas para los filtros actuales.</div>';
+        return;
+    }
+
+    alerts.forEach(item => {
+        const level = item.level || 'info';
+        const allowed = ['info', 'warning', 'danger', 'success'];
+        const css = allowed.includes(level) ? level : 'info';
+        container.innerHTML += `<div class="dash-alert dash-alert-${css}">${escapeHtml(item.message || 'Sin mensaje')}</div>`;
+    });
+}
+
+async function cargarTendencia() {
+    const data = await fetchJSON(`/api/tendencia?${currentParams().toString()}`);
+
+    if (!data.labels || !data.labels.length) {
+        drawEmptyChart('chartTendencia', 'Tendencia mensual');
+        return;
+    }
+
+    const layout = baseLayout(data.title || 'Tendencia mensual');
+    layout.xaxis.tickangle = -30;
+    layout.yaxis.tickformat = ',.0f';
+
+    Plotly.newPlot('chartTendencia', [{
+        x: data.labels,
+        y: data.values,
+        type: 'scatter',
+        mode: 'lines+markers',
+        line: { color: '#2563eb', width: 3 },
+        marker: { size: 7, color: '#2563eb', line: { color: '#ffffff', width: 2 } },
+        fill: 'tozeroy',
+        fillcolor: 'rgba(37, 99, 235, 0.08)',
+        hovertemplate: '%{x}<br>%{y:,.0f}<extra></extra>'
+    }], layout, {
+        responsive: true,
+        displayModeBar: false
+    });
+}
+
+async function cargarRanking() {
+    const data = await fetchJSON(`/api/ranking?${currentParams().toString()}`);
+
+    if (!data.labels || !data.labels.length) {
+        drawEmptyChart('chartRanking', 'Top 10 agrupado');
+        return;
+    }
+
+    const layout = baseLayout(data.title || 'Top 10 agrupado');
+    layout.margin = { l: 160, r: 20, t: 60, b: 40 };
+    layout.xaxis.tickformat = ',.0f';
+    layout.yaxis.automargin = true;
+
+    Plotly.newPlot('chartRanking', [{
+        x: [...data.values].reverse(),
+        y: [...data.labels].reverse(),
+        type: 'bar',
+        orientation: 'h',
+        marker: { color: '#16a34a', line: { color: '#0f8a3c', width: 1 } },
+        hovertemplate: '%{y}<br>%{x:,.0f}<extra></extra>'
+    }], layout, {
+        responsive: true,
+        displayModeBar: false
+    });
+}
+
+async function cargarComparacion() {
+    const data = await fetchJSON(`/api/comparacion?${currentParams().toString()}`);
+
+    if (!data.labels || !data.labels.length) {
+        drawEmptyChart('chartComparacion', 'Comparación anual');
+        return;
+    }
+
+    const layout = baseLayout(data.title || 'Comparación anual');
+    layout.barmode = 'group';
+    layout.yaxis.tickformat = ',.0f';
+
+    Plotly.newPlot('chartComparacion', [
+        {
+            x: data.labels,
+            y: data.current_values,
+            type: 'bar',
+            name: String(data.current_year ?? 'Actual'),
+            marker: { color: '#2563eb' },
+            hovertemplate: '%{x}<br>%{y:,.0f}<extra></extra>'
+        },
+        {
+            x: data.labels,
+            y: data.previous_values,
+            type: 'bar',
+            name: String(data.previous_year ?? 'Anterior'),
+            marker: { color: '#94a3b8' },
+            hovertemplate: '%{x}<br>%{y:,.0f}<extra></extra>'
+        }
+    ], layout, {
+        responsive: true,
+        displayModeBar: false
+    });
+}
+
+async function cargarProyeccion() {
+    const data = await fetchJSON(`/api/proyeccion?${currentParams().toString()}`);
+    const actualLabels = data.actual_labels || [];
+    const actualValues = data.actual_values || [];
+    const forecastLabels = data.forecast_labels || [];
+    const forecastValues = data.forecast_values || [];
+
+    if (!actualLabels.length && !forecastLabels.length) {
+        drawEmptyChart('chartProyeccion', 'Proyección 3 meses');
+        return;
+    }
+
+    const layout = baseLayout(data.title || 'Proyección 3 meses');
+    layout.xaxis.tickangle = -30;
+    layout.yaxis.tickformat = ',.0f';
+
+    Plotly.newPlot('chartProyeccion', [
+        {
+            x: actualLabels,
+            y: actualValues,
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Histórico',
+            line: { color: '#2563eb', width: 3 },
+            marker: { size: 7, color: '#2563eb' },
+            hovertemplate: '%{x}<br>%{y:,.0f}<extra></extra>'
+        },
+        {
+            x: forecastLabels,
+            y: forecastValues,
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Proyección',
+            line: { color: '#dc2626', width: 3, dash: 'dot' },
+            marker: { size: 7, color: '#dc2626' },
+            hovertemplate: '%{x}<br>%{y:,.0f}<extra></extra>'
+        }
+    ], layout, {
+        responsive: true,
+        displayModeBar: false
+    });
+}
+
+async function cargarTopFuncionarios() {
+    const data = await fetchJSON(`/api/top_funcionarios?${currentParams().toString()}`);
+
+    if (!data.labels || !data.labels.length) {
+        drawEmptyChart('chartTopFuncionarios', 'Top 10 funcionarios por horas extra');
+        return;
+    }
+
+    const labels = [...data.labels].reverse();
+    const values = [...(data.values || [])].reverse();
+    const horas125 = [...(data.horas_125 || [])].reverse();
+    const horas150 = [...(data.horas_150 || [])].reverse();
+
+    const layout = baseLayout(data.title || 'Top 10 funcionarios por horas extra');
+    layout.margin = { l: 250, r: 20, t: 60, b: 40 };
+    layout.xaxis.tickformat = ',.2f';
+    layout.yaxis.automargin = true;
+
+    Plotly.newPlot('chartTopFuncionarios', [{
+        x: values,
+        y: labels,
+        type: 'bar',
+        orientation: 'h',
+        customdata: labels.map((_, i) => [horas125[i] || 0, horas150[i] || 0]),
+        marker: { color: '#f59e0b', line: { color: '#d97706', width: 1 } },
+        hovertemplate:
+            '%{y}<br>' +
+            'Total horas: %{x:,.2f}<br>' +
+            'Horas 125%: %{customdata[0]:,.2f}<br>' +
+            'Horas 150%: %{customdata[1]:,.2f}' +
+            '<extra></extra>'
+    }], layout, {
+        responsive: true,
+        displayModeBar: false
+    });
+}
+
+async function cargarTablaTopFuncionarios() {
+    const data = await fetchJSON(`/api/top_funcionarios_tabla?${currentParams().toString()}`);
+    const rows = data.rows || [];
+    const tbody = document.getElementById('tablaTopFuncionariosBody');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+    if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">Sin datos para los filtros actuales.</td></tr>';
+        return;
+    }
+
+    rows.forEach(row => {
+        tbody.innerHTML += `
+            <tr>
+                <td><span class="dash-rank">${row.posicion}</span></td>
+                <td>${escapeHtml(row.funcionario)}</td>
+                <td class="text-end fw-semibold">${formatMoney(row.total)}</td>
+            </tr>
+        `;
+    });
+}
+
+async function cargarTablaIndicadores() {
+    const data = await fetchJSON(`/api/tabla_indicadores?${currentParams().toString()}`);
+    const rows = data.rows || [];
+    const tbody = document.getElementById('tablaIndicadoresBody');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+    if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Sin datos para los filtros actuales.</td></tr>';
+        return;
+    }
+
+    rows.forEach(row => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${escapeHtml(row.grupo)}</td>
+                <td class="text-end fw-semibold">${formatMoney(row.total)}</td>
+                <td class="text-end">${formatMoney(row.promedio)}</td>
+                <td class="text-end">${formatNumber(row.registros)}</td>
+                <td class="text-end">${formatNumber(row.participacion)}%</td>
+            </tr>
+        `;
+    });
+}
+
+async function cargarTodo() {
+    updateExportLinks();
+    setLoadingTable('tablaTopFuncionariosBody', 3, 'Cargando detalle...');
+    setLoadingTable('tablaIndicadoresBody', 5, 'Cargando tabla...');
+
+    try {
+        await Promise.all([
+            cargarInteligencia(),
+            cargarAlertas(),
+            cargarTendencia(),
+            cargarRanking(),
+            cargarComparacion(),
+            cargarProyeccion(),
+            cargarTopFuncionarios(),
+            cargarTablaTopFuncionarios(),
+            cargarTablaIndicadores()
+        ]);
+    } catch (error) {
+        console.error(error);
+        const container = document.getElementById('alertasContainer');
+        if (container) {
+            container.innerHTML = '<div class="dash-alert dash-alert-danger">Ocurrió un error al cargar el dashboard.</div>';
+        }
+    }
+}
+
+function limpiarFiltros() {
+    const value = document.getElementById('value_col');
+    const group = document.getElementById('group_col');
+    const anio = document.getElementById('anio');
+    const mes = document.getElementById('mes');
+
+    if (value) {
+        Array.from(value.options).forEach(opt => {
+            opt.selected = opt.dataset.default === '1';
+        });
+
+        if (!Array.from(value.options).some(opt => opt.selected) && value.options.length) {
+            value.options[0].selected = true;
+        }
+    }
+
+    if (group && group.options.length) {
+        const defaultGroup = "{{ info.default_group_col|default('', true)|e }}";
+        if (defaultGroup) {
+            group.value = defaultGroup;
+        } else {
+            group.selectedIndex = 0;
+        }
+    }
+
+    if (anio) anio.value = '';
+    if (mes) mes.value = '';
+
+    cargarTodo();
+}
+
+window.addEventListener('resize', () => {
+    ['chartTendencia', 'chartRanking', 'chartComparacion', 'chartProyeccion', 'chartTopFuncionarios'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && window.Plotly) {
+            Plotly.Plots.resize(el);
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btnAplicar')?.addEventListener('click', cargarTodo);
+    document.getElementById('btnLimpiar')?.addEventListener('click', limpiarFiltros);
+    document.getElementById('value_col')?.addEventListener('change', cargarTodo);
+    document.getElementById('group_col')?.addEventListener('change', cargarTodo);
+    document.getElementById('anio')?.addEventListener('change', cargarTodo);
+    document.getElementById('mes')?.addEventListener('change', cargarTodo);
+    cargarTodo();
+});
+</script>
+{% endif %}
+{% endblock %}

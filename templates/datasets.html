@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Datasets{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="mb-4">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show rounded-4 shadow-sm border-0 mb-3" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Datasets almacenados</h1>
+            <p class="text-muted mb-0">
+                Selecciona uno o varios datasets para consolidarlos en un solo análisis.
+            </p>
+        </div>
+
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('upload') }}" class="btn btn-primary rounded-3 px-4 fw-semibold">
+            Subir nuevo dataset
+        </a>
+        {% endif %}
+    </div>
+
+    <form method="post" action="{{ url_for('activate_selected_datasets_route') }}" id="multiDatasetForm">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-0">
+                {% if datasets %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4" style="width:70px;">
+                                    <input class="form-check-input" type="checkbox" id="checkAllDatasets">
+                                </th>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Subido por</th>
+                                <th>Fecha</th>
+                                <th>Filas</th>
+                                <th>Columnas</th>
+                                <th>Rango</th>
+                                <th>Estado</th>
+                                <th class="text-end pe-4">Acción rápida</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ds in datasets %}
+                            <tr>
+                                <td class="ps-4">
+                                    <input
+                                        class="form-check-input dataset-check"
+                                        type="checkbox"
+                                        name="dataset_ids"
+                                        value="{{ ds.id }}"
+                                        {% if current_dataset_ids and ds.id in current_dataset_ids %}checked{% endif %}
+                                    >
+                                </td>
+                                <td>{{ ds.id }}</td>
+                                <td>
+                                    <div class="fw-semibold">{{ ds.original_name }}</div>
+                                    <div class="small text-muted">{{ ds.stored_excel_name }}</div>
+                                </td>
+                                <td>{{ ds.uploaded_by or '-' }}</td>
+                                <td>{{ ds.uploaded_at or '-' }}</td>
+                                <td>{{ ds.rows_count or 0 }}</td>
+                                <td>{{ ds.cols_count or 0 }}</td>
+                                <td>{{ ds.date_from or '-' }} a {{ ds.date_to or '-' }}</td>
+                                <td>
+                                    {% if current_dataset_ids and ds.id in current_dataset_ids %}
+                                        <span class="badge text-bg-success">Seleccionado</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">No seleccionado</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <form method="post" action="{{ url_for('activate_dataset_route', dataset_id=ds.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary rounded-3">
+                                            Solo este
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-4 border-top bg-light d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div class="text-muted small">
+                        Puedes marcar varios datasets y cargarlos como una sola base consolidada.
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-success rounded-3 px-4 fw-semibold">
+                            Cargar selección
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary rounded-3">
+                            Volver al dashboard
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="p-4 text-muted">No hay datasets almacenados todavía.</div>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const checkAll = document.getElementById('checkAllDatasets');
+    const itemChecks = Array.from(document.querySelectorAll('.dataset-check'));
+    const form = document.getElementById('multiDatasetForm');
+
+    function refreshMasterState() {
+        if (!checkAll || !itemChecks.length) return;
+        const checkedCount = itemChecks.filter(chk => chk.checked).length;
+        checkAll.checked = checkedCount > 0 && checkedCount === itemChecks.length;
+        checkAll.indeterminate = checkedCount > 0 && checkedCount < itemChecks.length;
+    }
+
+    if (checkAll) {
+        checkAll.addEventListener('change', () => {
+            itemChecks.forEach(chk => {
+                chk.checked = checkAll.checked;
+            });
+            refreshMasterState();
+        });
+    }
+
+    itemChecks.forEach(chk => {
+        chk.addEventListener('change', refreshMasterState);
+    });
+
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            const selected = itemChecks.filter(chk => chk.checked).length;
+            if (!selected) {
+                e.preventDefault();
+                alert('Debes seleccionar al menos un dataset.');
+            }
+        });
+    }
+
+    refreshMasterState();
+});
+</script>
+{% endblock %}
